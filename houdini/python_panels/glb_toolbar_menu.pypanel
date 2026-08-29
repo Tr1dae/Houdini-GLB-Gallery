@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pythonPanelDocument>
+  <!--
+    Explicit toolbar menu so GLB Asset Browser appears in the Python Panel
+    dropdown. When any interfacesMenu exists on disk, Houdini ignores
+    per-interface includeInToolbarMenu hints — so we must list it here.
+  -->
+  <interfacesMenu type="toolbar">
+    <interfaceItem name="labs::diff"/>
+    <interfaceItem name="sesi_quick_start"/>
+    <interfaceItem name="ConstraintBrowser"/>
+    <interfaceItem name="PackageBrowser"/>
+    <interfaceItem name="ViewerHandleBrowser"/>
+    <interfaceItem name="ViewerStateBrowser"/>
+    <interfaceItem name="apexcallbackbrowser"/>
+    <interfaceItem name="GlbAssetBrowser"/>
+    <interfaceItem name="sesi_pose_space_deform"/>
+    <interfaceItem name="sesi_auto_rigs"/>
+    <interfaceItem name="ShotBuilderProject"/>
+  </interfacesMenu>
+</pythonPanelDocument>

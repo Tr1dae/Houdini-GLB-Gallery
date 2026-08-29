@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<pythonPanelDocument>
+  <interface name="GlbAssetBrowser" label="GLB Asset Browser" icon="SOP_file" help_url="">
+    <script><![CDATA[
+########################################################################
+# GLB Asset Browser — Python Panel entry point
+########################################################################
+
+def onCreateInterface():
+    try:
+        from toolutils import safe_reload
+        import glb_asset_browser.panel as panel_mod
+        safe_reload(panel_mod)
+    except Exception:
+        import glb_asset_browser.panel as panel_mod
+    return panel_mod.GlbAssetBrowserPanel()
+
+def onActivateInterface():
+    pass
+
+def onDeactivateInterface():
+    pass
+
+def onDestroyInterface():
+    pass
+]]></script>
+    <includeInPaneTabMenu menu_position="50" create_separator="false"/>
+    <includeInToolbarMenu menu_position="200" create_separator="false"/>
+  </interface>
+</pythonPanelDocument>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<shelfDocument>
+  <!-- GLB Asset Browser shelf -->
+  <toolshelf name="glb_asset_browser" label="GLB Asset Browser">
+    <memberTool name="glb_asset_browser_open"/>
+  </toolshelf>
+
+  <tool name="glb_asset_browser_open" label="GLB Browser" icon="SOP_file">
+    <helpText><![CDATA[
+Open the GLB Asset Browser Python Panel for searching and importing .glb files.
+]]></helpText>
+    <script scriptType="python"><![CDATA[
+import hou
+
+def _open_panel():
+    # Prefer reusing an existing Python Panel tab
+    for pane in hou.ui.paneTabs():
+        if pane.type() == hou.paneTabType.PythonPanel:
+            try:
+                pane.setActiveInterface("GlbAssetBrowser")
+                pane.setIsCurrentTab()
+                return
+            except Exception:
+                pass
+    # Create a floating Python Panel
+    try:
+        panel = hou.ui.curDesktop().createFloatingPaneTab(hou.paneTabType.PythonPanel)
+        panel.setActiveInterface("GlbAssetBrowser")
+    except Exception as exc:
+        hou.ui.displayMessage(
+            "Could not open GLB Asset Browser panel:\n%s\n\n"
+            "Use Windows > Python Panel and select GLB Asset Browser." % exc,
+            severity=hou.severityType.Warning,
+        )
+
+_open_panel()
+]]></script>
+  </tool>
+</shelfDocument>

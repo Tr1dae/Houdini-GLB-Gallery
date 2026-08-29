@@ -1,0 +1,20 @@
+{
+  "env": [
+    {
+      "GLB_ASSET_BROWSER": "$HOUDINI_PACKAGE_PATH/.."
+    },
+    {
+      "PYTHONPATH": {
+        "method": "prepend",
+        "value": "$GLB_ASSET_BROWSER/python"
+      }
+    },
+    {
+      "QTWEBENGINE_CHROMIUM_FLAGS": {
+        "method": "prepend",
+        "value": "--use-angle=d3d11 --ignore-gpu-blocklist --enable-webgl"
+      }
+    }
+  ],
+  "path": "$GLB_ASSET_BROWSER/houdini"
+}

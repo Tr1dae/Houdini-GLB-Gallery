@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GLB Preview</title>
+  <style>
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #2b2b2b;
+      color: #ccc;
+      font: 12px/1.4 sans-serif;
+    }
+    #c { display: block; width: 100%; height: 100%; }
+    #msg {
+      position: absolute;
+      left: 0; right: 0; top: 36%;
+      text-align: center;
+      pointer-events: none;
+      padding: 0 16px;
+      white-space: pre-line;
+    }
+    #hud {
+      position: absolute;
+      left: 8px; bottom: 8px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div id="msg">Select a GLB to preview</div>
+  <div id="hud"></div>
+  <canvas id="c"></canvas>
+  <script src="vendor/three.min.js"></script>
+  <script src="vendor/GLTFLoader.js"></script>
+  <script src="vendor/OrbitControls.js"></script>
+  <script>
+(function () {
+  var msg = document.getElementById("msg");
+  var hud = document.getElementById("hud");
+  var canvas = document.getElementById("c");
+
+  function qs(name) {
+    var params = new URLSearchParams(window.location.search);
+    return params.get(name) || "";
+  }
+
+  var src = qs("src");
+  if (!src) {
+    return;
+  }
+
+  msg.textContent = "Loading…";
+
+  var renderer;
+  try {
+    renderer = new THREE.WebGLRenderer({
+      canvas: canvas,
+      antialias: true,
+      alpha: false,
+      powerPreference: "default",
+      failIfMajorPerformanceCaveat: false,
+    });
+  } catch (err) {
+    msg.textContent =
+      "WebGL unavailable in this view.\n\n" +
+      "Inside Houdini this is common (GPU context conflict).\n" +
+      "Use Open 3D Preview to view in your system browser.";
+    console.error(err);
+    return;
+  }
+
+  if (!renderer.getContext()) {
+    msg.textContent =
+      "WebGL context missing.\nUse Open 3D Preview for an external turntable.";
+    return;
+  }
+
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.setClearColor(0x2b2b2b, 1);
+
+  var scene = new THREE.Scene();
+  var camera = new THREE.PerspectiveCamera(45, 1, 0.01, 5000);
+  camera.position.set(1.5, 1.2, 2.0);
+
+  var controls = new THREE.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, 0.5, 0);
+
+  var hemi = new THREE.HemisphereLight(0xffffff, 0x444444, 0.85);
+  hemi.position.set(0, 2, 0);
+  scene.add(hemi);
+  var dir = new THREE.DirectionalLight(0xffffff, 0.9);
+  dir.position.set(3, 5, 2);
+  scene.add(dir);
+  var fill = new THREE.DirectionalLight(0xffffff, 0.25);
+  fill.position.set(-2, 1, -3);
+  scene.add(fill);
+
+  var grid = new THREE.GridHelper(4, 16, 0x555555, 0x3a3a3a);
+  scene.add(grid);
+
+  function resize() {
+    var w = window.innerWidth;
+    var h = window.innerHeight;
+    camera.aspect = w / Math.max(h, 1);
+    camera.updateProjectionMatrix();
+    renderer.setSize(w, h, false);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  function frameObject(root) {
+    var box = new THREE.Box3().setFromObject(root);
+    if (box.isEmpty()) return;
+    var size = box.getSize(new THREE.Vector3());
+    var center = box.getCenter(new THREE.Vector3());
+    var maxDim = Math.max(size.x, size.y, size.z, 0.001);
+    var dist = maxDim * 2.2;
+    controls.target.copy(center);
+    camera.position.set(center.x + dist * 0.7, center.y + dist * 0.45, center.z + dist * 0.7);
+    camera.near = maxDim / 200;
+    camera.far = maxDim * 100;
+    camera.updateProjectionMatrix();
+    controls.update();
+    grid.position.y = box.min.y;
+    var scale = Math.max(maxDim * 1.5, 1);
+    grid.scale.setScalar(scale / 4);
+  }
+
+  var loader = new THREE.GLTFLoader();
+  loader.load(
+    src,
+    function (gltf) {
+      msg.style.display = "none";
+      scene.add(gltf.scene);
+      frameObject(gltf.scene);
+      hud.textContent = "Drag to orbit · scroll to zoom";
+    },
+    undefined,
+    function (err) {
+      msg.textContent = "Failed to load GLB\n" + (err && err.message ? err.message : "");
+      console.error(err);
+    }
+  );
+
+  function tick() {
+    requestAnimationFrame(tick);
+    controls.update();
+    renderer.render(scene, camera);
+  }
+  tick();
+})();
+  </script>
+</body>
+</html>
